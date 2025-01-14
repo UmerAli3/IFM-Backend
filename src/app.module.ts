@@ -1,9 +1,37 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { SuperAdminModule } from './super-admin/super-admin.module';
+import { JwtModule } from '@nestjs/jwt';
+import { DbModule } from './db/db.module';
+import * as Joi from 'joi';
+import { ConfigModule } from '@nestjs/config';
+import { VendorsModule } from './vendors/vendors.module';
 
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validationSchema: Joi.object({
+        DATABASE_URL: Joi.string().required(),
+        JWT_SECRET: Joi.string().required(),
+        JWT_EXPIRES_IN: Joi.string().required(),
+        SUPERADMIN_NAME: Joi.string().required(),
+        SUPERADMIN_EMAIL: Joi.string().email().required(),
+        SUPERADMIN_PASSWORD: Joi.string().required(),
+      }),
+    }),
+    DbModule,
+    JwtModule.register({
+      global: true,
+      secret: process.env.JWT_SECRET,
+      signOptions: {
+        expiresIn: process.env.JWT_EXPIRES_IN,
+      },
+    }),
+    SuperAdminModule,
+    VendorsModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
