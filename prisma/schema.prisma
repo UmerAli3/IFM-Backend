@@ -14,13 +14,16 @@ datasource db {
 }
 
 model Vendor {
-  id        Int      @id @default(autoincrement())
-  name      String
-  phone     String
-  address   String
-  status    Status   @default(ACTIVE) // Status of the job (e.g., pending, running, completed)
-  createdAt DateTime @default(now()) // Timestamp for when the users was created
-  updatedAt DateTime @updatedAt // Timestamp for when the users was last updated
+  id          Int       @id @default(autoincrement())
+  name        String
+  phone       String
+  address     String
+  email       String    @unique
+  password    String // Password for the users
+  lastLoginAt DateTime?
+  status      Status    @default(ACTIVE) // Status of the job (e.g., pending, running, completed)
+  createdAt   DateTime  @default(now()) // Timestamp for when the users was created
+  updatedAt   DateTime  @updatedAt // Timestamp for when the users was last updated
 }
 
 enum Status {
@@ -28,14 +31,13 @@ enum Status {
   INACTIVE
 }
 
-//
-// model User {
+// model Customer {
 //   id          String    @id @default(cuid())
 //   displayName String?   @default("")
 //   email       String?   @unique
 //   password    String // Password for the users
 //   lastLoginAt DateTime?
+//   status      Status    @default(ACTIVE) // Status of the job (e.g., pending, running, completed)
 //   createdAt   DateTime  @default(now()) // Timestamp for when the users was created
 //   updatedAt   DateTime  @updatedAt // Timestamp for when the users was last updated
-//   status      Status    @default(ACTIVE) // Status of the job (e.g., pending, running, completed)
 // }

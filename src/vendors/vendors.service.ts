@@ -2,15 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { CreateVendorDto } from './dto/create-vendor.dto';
 import { UpdateVendorDto } from './dto/update-vendor.dto';
 import { DbService } from '../db/db.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class VendorsService {
   constructor(private dbService: DbService) {}
 
-  create(createVendorDto: CreateVendorDto) {
+  async create({ password, ...createVendorDto }: CreateVendorDto) {
+    password = await bcrypt.hash(password, 10);
     return this.dbService.vendor.create({
       data: {
         ...createVendorDto,
+        password,
       },
     });
   }
@@ -24,6 +27,16 @@ export class VendorsService {
           name: {
             contains: search,
           },
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          address: true,
+          lastLoginAt: true,
+          createdAt: true,
+          updatedAt: true,
         },
       }),
       total: await this.dbService.vendor.count({

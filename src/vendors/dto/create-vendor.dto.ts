@@ -1,4 +1,4 @@
-import { IsString } from 'class-validator';
+import { IsEmail, IsString } from 'class-validator';
 
 export class CreateVendorDto {
   @IsString()
@@ -9,4 +9,10 @@ export class CreateVendorDto {
 
   @IsString()
   address: string;
+
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  password: string;
 }

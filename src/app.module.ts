@@ -7,6 +7,7 @@ import { DbModule } from './db/db.module';
 import * as Joi from 'joi';
 import { ConfigModule } from '@nestjs/config';
 import { VendorsModule } from './vendors/vendors.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { VendorsModule } from './vendors/vendors.module';
     }),
     SuperAdminModule,
     VendorsModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
