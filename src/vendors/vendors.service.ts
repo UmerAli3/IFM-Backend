@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { CreateVendorDto } from './dto/create-vendor.dto';
-import { UpdateVendorDto } from './dto/update-vendor.dto';
-import { DbService } from '../db/db.service';
-import * as bcrypt from 'bcrypt';
+import { Injectable } from "@nestjs/common";
+import { CreateVendorDto } from "./dto/create-vendor.dto";
+import { UpdateVendorDto } from "./dto/update-vendor.dto";
+import { DbService } from "../db/db.service";
+import * as bcrypt from "bcrypt";
 
 @Injectable()
 export class VendorsService {
@@ -18,7 +18,7 @@ export class VendorsService {
     });
   }
 
-  async findAll(page?: number, perPage?: number, search?: string) {
+  async findAll(page: number, perPage: number, search: string) {
     return {
       data: await this.dbService.vendor.findMany({
         take: perPage,
