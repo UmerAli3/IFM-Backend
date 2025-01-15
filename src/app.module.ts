@@ -1,13 +1,14 @@
-import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { SuperAdminModule } from './super-admin/super-admin.module';
-import { JwtModule } from '@nestjs/jwt';
-import { DbModule } from './db/db.module';
-import * as Joi from 'joi';
-import { ConfigModule } from '@nestjs/config';
-import { VendorsModule } from './vendors/vendors.module';
-import { AuthModule } from './auth/auth.module';
+import { Module } from "@nestjs/common";
+import { AppController } from "./app.controller";
+import { AppService } from "./app.service";
+import { SuperAdminModule } from "./super-admin/super-admin.module";
+import { JwtModule } from "@nestjs/jwt";
+import { DbModule } from "./db/db.module";
+import * as Joi from "joi";
+import { ConfigModule } from "@nestjs/config";
+import { VendorsModule } from "./vendors/vendors.module";
+import { AuthModule } from "./auth/auth.module";
+import { FilesModule } from "./files/files.module";
 
 @Module({
   imports: [
@@ -20,6 +21,10 @@ import { AuthModule } from './auth/auth.module';
         SUPERADMIN_NAME: Joi.string().required(),
         SUPERADMIN_EMAIL: Joi.string().email().required(),
         SUPERADMIN_PASSWORD: Joi.string().required(),
+        AWS_S3_BUCKET_NAME: Joi.string().required(),
+        AWS_REGION: Joi.string().required(),
+        AWS_ACCESS_KEY_ID: Joi.string().required(),
+        AWS_SECRET_ACCESS_KEY: Joi.string().required(),
       }),
     }),
     DbModule,
@@ -33,6 +38,7 @@ import { AuthModule } from './auth/auth.module';
     SuperAdminModule,
     VendorsModule,
     AuthModule,
+    FilesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -41,3 +41,14 @@ enum Status {
 //   createdAt   DateTime  @default(now()) // Timestamp for when the users was created
 //   updatedAt   DateTime  @updatedAt // Timestamp for when the users was last updated
 // }
+
+model File {
+  id         Int       @id @default(autoincrement()) // Unique identifier for each files
+  name       String // Name of the files
+  type       String // Type of the files (e.g., image/png, application/pdf)
+  size       Int // Size of the files in bytes
+  url        String // URL where the files is stored
+  thumbnail  String? // URL where the thumbnail is stored
+  uploadedAt DateTime  @default(now()) // Timestamp for when the files was uploaded
+  deletedAt  DateTime? // Timestamp for soft delete
+}
