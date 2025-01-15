@@ -1,5 +1,5 @@
-import { Test, TestingModule } from "@nestjs/testing";
-import { FilesController } from "./files.controller";
+import { Test, TestingModule } from '@nestjs/testing';
+import { FilesController } from './files.controller';
 
 describe('FileController', () => {
   let controller: FilesController;
