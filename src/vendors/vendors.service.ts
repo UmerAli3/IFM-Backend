@@ -1,11 +1,27 @@
-import { Injectable } from "@nestjs/common";
-import { CreateVendorDto } from "./dto/create-vendor.dto";
-import { UpdateVendorDto } from "./dto/update-vendor.dto";
-import { DbService } from "../db/db.service";
-import * as bcrypt from "bcrypt";
+import { Injectable } from '@nestjs/common';
+import { CreateVendorDto } from './dto/create-vendor.dto';
+import { UpdateVendorDto } from './dto/update-vendor.dto';
+import { DbService } from '../db/db.service';
+import * as bcrypt from 'bcrypt';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class VendorsService {
+  private _vendorSelectQuery: Prisma.VendorSelect = {
+    id: true,
+    name: true,
+    email: true,
+    phone: true,
+    address: true,
+    lastLoginAt: true,
+    bio: true,
+    location: true,
+    hasLocalPickups: true,
+    operatingHours: true,
+    createdAt: true,
+    updatedAt: true,
+  };
+
   constructor(private dbService: DbService) {}
 
   async create({ password, ...createVendorDto }: CreateVendorDto) {
@@ -15,6 +31,7 @@ export class VendorsService {
         ...createVendorDto,
         password,
       },
+      select: this._vendorSelectQuery,
     });
   }
 
@@ -28,16 +45,7 @@ export class VendorsService {
             contains: search,
           },
         },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          phone: true,
-          address: true,
-          lastLoginAt: true,
-          createdAt: true,
-          updatedAt: true,
-        },
+        select: this._vendorSelectQuery,
       }),
       total: await this.dbService.vendor.count({
         where: {
@@ -56,6 +64,7 @@ export class VendorsService {
       where: {
         id,
       },
+      select: this._vendorSelectQuery,
     });
   }
 
@@ -67,6 +76,7 @@ export class VendorsService {
       data: {
         ...updateVendorDto,
       },
+      select: this._vendorSelectQuery,
     });
   }
 
@@ -75,6 +85,7 @@ export class VendorsService {
       where: {
         id,
       },
+      select: this._vendorSelectQuery,
     });
   }
 }
