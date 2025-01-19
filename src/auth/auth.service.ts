@@ -47,6 +47,7 @@ export class AuthService {
       throw new UnauthorizedException("Password doesn't match");
     }
     const payload = {
+      id: vendor.id,
       sub: vendor.name,
       email: vendor.email,
       roles: Role.VENDOR,
