@@ -4,6 +4,7 @@ import { Status } from '@prisma/client';
 import {
   IsArray,
   IsEnum,
+  IsNumber,
   IsOptional,
   IsString,
   ValidateNested,
@@ -34,6 +35,26 @@ export class UpdateVendorDto extends PartialType(CreateVendorDto) {
   })
   @Type(() => VendorOperatingHour)
   operatingHours?: PrismaJson.VendorOperatingHours;
+
+  @IsOptional()
+  @IsString()
+  story?: string;
+
+  @IsOptional()
+  @IsString()
+  instagramUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  locateUrl?: string;
+
+  @IsOptional()
+  @IsNumber()
+  mapLat?: number;
+
+  @IsOptional()
+  @IsNumber()
+  mapLng?: number;
 }
 
 class VendorOperatingHour {
