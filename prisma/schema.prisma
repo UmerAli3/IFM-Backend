@@ -38,11 +38,45 @@ model Vendor {
   updatedAt       DateTime  @updatedAt
   /// [VendorOperatingHours]
   operatingHours  Json?     @default("[]")
+  products        Product[]
+  files           File[]
 }
 
 enum Status {
   ACTIVE
   INACTIVE
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String
+  status    Status    @default(ACTIVE)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id                            Int        @id @default(autoincrement())
+  sku                           String
+  name                          String
+  description                   String
+  price                         Float
+  unitName                      String?
+  isPriceIncTax                 Boolean?   @default(true)
+  overview                      String?
+  nutritionalBreakdown          String?
+  nutritionalBreakdownUnit      String?
+  allergyInformationWarningInfo String?
+  vendorId                      Int
+  vendor                        Vendor     @relation(fields: [vendorId], references: [id])
+  status                        Status     @default(ACTIVE)
+  stock                         Float
+  discount                      Float
+  createdAt                     DateTime   @default(now())
+  updatedAt                     DateTime   @updatedAt
+  categories                    Category[]
+  files                         File[]
 }
 
 // model Customer {
@@ -51,9 +85,9 @@ enum Status {
 //   email       String?   @unique
 //   password    String // Password for the users
 //   lastLoginAt DateTime?
-//   status      Status    @default(ACTIVE) // Status of the job (e.g., pending, running, completed)
-//   createdAt   DateTime  @default(now()) // Timestamp for when the users was created
-//   updatedAt   DateTime  @updatedAt // Timestamp for when the users was last updated
+//   status      Status    @default(ACTIVE)
+//   createdAt   DateTime  @default(now())
+//   updatedAt   DateTime  @updatedAt
 // }
 
 model File {
@@ -65,4 +99,8 @@ model File {
   thumbnail  String? // URL where the thumbnail is stored
   uploadedAt DateTime  @default(now()) // Timestamp for when the files was uploaded
   deletedAt  DateTime? // Timestamp for soft delete
+  product    Product?  @relation(fields: [productId], references: [id])
+  productId  Int?
+  vendor     Vendor?   @relation(fields: [vendorId], references: [id])
+  vendorId   Int?
 }

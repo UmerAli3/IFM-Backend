@@ -1,0 +1,58 @@
+import {
+  Body,
+  Controller,
+  DefaultValuePipe,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ProductsService } from './products.service';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
+import { VendorAuthGuard } from '../guards/vendor-auth.guard';
+import { AuthUser, VendorJWTPayload } from '../decorators/user.decorator';
+
+@UseGuards(VendorAuthGuard)
+@Controller('products')
+export class ProductsController {
+  constructor(private readonly productsService: ProductsService) {}
+
+  @Post()
+  create(
+    @Body() createProductDto: CreateProductDto,
+    @AuthUser() vendor: VendorJWTPayload,
+  ) {
+    return this.productsService.create(createProductDto, vendor);
+  }
+
+  @Get()
+  findAll(
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('perPage', new DefaultValuePipe(10), ParseIntPipe) perPage: number,
+    @Query('search') search?: string,
+    @Query('vendorId', new ParseIntPipe({ optional: true }))
+    vendorId?: number,
+  ) {
+    return this.productsService.findAll(page, perPage, { search, vendorId });
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.productsService.findOne(+id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
+    return this.productsService.update(+id, updateProductDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.productsService.remove(+id);
+  }
+}

@@ -1,14 +1,15 @@
-import { Module } from "@nestjs/common";
-import { AppController } from "./app.controller";
-import { AppService } from "./app.service";
-import { SuperAdminModule } from "./super-admin/super-admin.module";
-import { JwtModule } from "@nestjs/jwt";
-import { DbModule } from "./db/db.module";
-import * as Joi from "joi";
-import { ConfigModule } from "@nestjs/config";
-import { VendorsModule } from "./vendors/vendors.module";
-import { AuthModule } from "./auth/auth.module";
-import { FilesModule } from "./files/files.module";
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { SuperAdminModule } from './super-admin/super-admin.module';
+import { JwtModule } from '@nestjs/jwt';
+import { DbModule } from './db/db.module';
+import * as Joi from 'joi';
+import { ConfigModule } from '@nestjs/config';
+import { VendorsModule } from './vendors/vendors.module';
+import { AuthModule } from './auth/auth.module';
+import { FilesModule } from './files/files.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { FilesModule } from "./files/files.module";
     VendorsModule,
     AuthModule,
     FilesModule,
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
