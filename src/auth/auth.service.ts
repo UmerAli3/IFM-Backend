@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { DbService } from '../db/db.service';
 import * as bcrypt from 'bcrypt';
+import { CustomerSignUpRequestDto } from './dto/customer-sign-up-request.dto';
 
 @Injectable()
 export class AuthService {
@@ -51,6 +52,51 @@ export class AuthService {
       sub: vendor.name,
       email: vendor.email,
       roles: Role.VENDOR,
+    };
+    return {
+      ...payload,
+      accessToken: await this.jwtService.signAsync(payload),
+    };
+  }
+
+  async customerSignUp({ pass, ...body }: CustomerSignUpRequestDto) {
+    const hashedPass = await bcrypt.hash(pass, 10);
+    const customer = await this.dbService.customer.create({
+      data: {
+        ...body,
+        password: hashedPass,
+      },
+    });
+    const payload = {
+      id: customer.id,
+      sub: customer.displayName,
+      email: customer.email,
+      roles: Role.CUSTOMER,
+    };
+    return {
+      ...payload,
+      accessToken: await this.jwtService.signAsync(payload),
+    };
+  }
+
+  async customerSignIn(email: string, pass: string) {
+    const customer = await this.dbService.customer.findUnique({
+      where: {
+        email,
+      },
+    });
+    if (!customer) {
+      throw new UnauthorizedException('Customer not found');
+    }
+    const isMatch = await bcrypt.compare(pass, customer.password);
+    if (!isMatch) {
+      throw new UnauthorizedException("Password doesn't match");
+    }
+    const payload = {
+      id: customer.id,
+      sub: customer.displayName,
+      email: customer.email,
+      roles: Role.CUSTOMER,
     };
     return {
       ...payload,
