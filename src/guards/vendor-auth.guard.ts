@@ -51,3 +51,10 @@ export class VendorAuthGuard implements CanActivate {
     return type === 'Bearer' ? token : undefined;
   }
 }
+
+export type VendorJWTPayload = {
+  id: number;
+  sub: string;
+  email: string;
+  roles: string;
+};

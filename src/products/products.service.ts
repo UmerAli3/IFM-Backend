@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { DbService } from '../db/db.service';
-import { VendorJWTPayload } from '../decorators/user.decorator';
 import { Prisma } from '@prisma/client';
+import { VendorJWTPayload } from '../guards/vendor-auth.guard';
 
 @Injectable()
 export class ProductsService {

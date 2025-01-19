@@ -1,15 +1,11 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import { Customer } from '@prisma/client';
 
-export type VendorJWTPayload = {
-  id: number;
-  sub: string;
-  email: string;
-  roles: string;
-};
+export type CustomerAuthUser = Customer;
 
 export const AuthUser = createParamDecorator(
   (data: unknown, ctx: ExecutionContext) => {
     const request = ctx.switchToHttp().getRequest();
-    return request.user as VendorJWTPayload;
+    return request.user;
   },
 );

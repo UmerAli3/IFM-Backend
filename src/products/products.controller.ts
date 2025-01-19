@@ -14,8 +14,8 @@ import {
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-import { VendorAuthGuard } from '../guards/vendor-auth.guard';
-import { AuthUser, VendorJWTPayload } from '../decorators/user.decorator';
+import { VendorAuthGuard, VendorJWTPayload } from '../guards/vendor-auth.guard';
+import { AuthUser } from '../decorators/user.decorator';
 
 @UseGuards(VendorAuthGuard)
 @Controller('products')
