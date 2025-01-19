@@ -26,7 +26,7 @@ async function main() {
         },
       });
     } else {
-      throw new Error('Categories already exist');
+      console.warn('Categories already exist');
     }
   });
 }
