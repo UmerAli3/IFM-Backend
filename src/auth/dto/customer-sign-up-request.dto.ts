@@ -5,6 +5,9 @@ export class CustomerSignUpRequestDto {
   displayName: string;
 
   @IsString()
+  phone: string;
+
+  @IsString()
   email: string;
 
   @IsString()

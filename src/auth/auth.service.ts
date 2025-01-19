@@ -1,10 +1,15 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Role } from '../constants/role';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { DbService } from '../db/db.service';
 import * as bcrypt from 'bcrypt';
 import { CustomerSignUpRequestDto } from './dto/customer-sign-up-request.dto';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
@@ -60,23 +65,33 @@ export class AuthService {
   }
 
   async customerSignUp({ pass, ...body }: CustomerSignUpRequestDto) {
-    const hashedPass = await bcrypt.hash(pass, 10);
-    const customer = await this.dbService.customer.create({
-      data: {
-        ...body,
-        password: hashedPass,
-      },
-    });
-    const payload = {
-      id: customer.id,
-      sub: customer.displayName,
-      email: customer.email,
-      roles: Role.CUSTOMER,
-    };
-    return {
-      ...payload,
-      accessToken: await this.jwtService.signAsync(payload),
-    };
+    try {
+      const hashedPass = await bcrypt.hash(pass, 10);
+      const customer = await this.dbService.customer.create({
+        data: {
+          ...body,
+          password: hashedPass,
+        },
+      });
+      const payload = {
+        id: customer.id,
+        sub: customer.displayName,
+        email: customer.email,
+        roles: Role.CUSTOMER,
+      };
+      return {
+        ...payload,
+        accessToken: await this.jwtService.signAsync(payload),
+      };
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        // The .code property can be accessed in a type-safe manner
+        if (e.code === 'P2002') {
+          throw new BadRequestException('Email already exists');
+        }
+      }
+      throw e;
+    }
   }
 
   async customerSignIn(email: string, pass: string) {
