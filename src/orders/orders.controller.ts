@@ -1,11 +1,14 @@
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
@@ -13,7 +16,9 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { CustomerAuthGuard } from '../guards/customer-auth.guard';
 import { AuthUser, CustomerAuthUser } from '../decorators/user.decorator';
-import { VendorAuthGuard } from '../guards/vendor-auth.guard';
+import { VendorAuthGuard, VendorJWTPayload } from '../guards/vendor-auth.guard';
+import { UserAuthGuard, UserJWTPayload } from '../guards/user-auth.guard';
+import { Role } from '../constants/role';
 
 @Controller('orders')
 export class OrdersController {
@@ -28,11 +33,29 @@ export class OrdersController {
     return this.ordersService.create(createOrderDto, customer);
   }
 
+  @UseGuards(UserAuthGuard)
   @Get()
-  findAll() {
-    return this.ordersService.findAll();
+  findAllOrders(
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('perPage', new DefaultValuePipe(10), ParseIntPipe) perPage: number,
+    @Query('search', new DefaultValuePipe('')) search: string,
+    @AuthUser() user: UserJWTPayload & (VendorJWTPayload | CustomerAuthUser),
+  ) {
+    switch (user.roles) {
+      case Role.CUSTOMER:
+        return this.ordersService.findAll(page, perPage, {
+          search,
+          customerId: (user as CustomerAuthUser).id,
+        });
+      case Role.VENDOR:
+        return this.ordersService.findAll(page, perPage, {
+          search,
+          vendorId: (user as VendorJWTPayload).id,
+        });
+    }
   }
 
+  @UseGuards(UserAuthGuard)
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.ordersService.findOne(+id);
