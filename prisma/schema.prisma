@@ -94,45 +94,42 @@ model Customer {
 }
 
 model File {
-  id            Int            @id @default(autoincrement()) // Unique identifier for each files
-  name          String // Name of the files
-  type          String // Type of the files (e.g., image/png, application/pdf)
-  size          Int // Size of the files in bytes
-  url           String // URL where the files is stored
-  thumbnail     String? // URL where the thumbnail is stored
-  uploadedAt    DateTime       @default(now()) // Timestamp for when the files was uploaded
-  deletedAt     DateTime? // Timestamp for soft delete
-  product       Product?       @relation(fields: [productId], references: [id])
-  productId     Int?
-  vendor        Vendor?        @relation(fields: [vendorId], references: [id])
-  vendorId      Int?
-  orderProducts OrderProduct[]
+  id         Int       @id @default(autoincrement()) // Unique identifier for each files
+  name       String // Name of the files
+  type       String // Type of the files (e.g., image/png, application/pdf)
+  size       Int // Size of the files in bytes
+  url        String // URL where the files is stored
+  thumbnail  String? // URL where the thumbnail is stored
+  uploadedAt DateTime  @default(now()) // Timestamp for when the files was uploaded
+  deletedAt  DateTime? // Timestamp for soft delete
+  product    Product?  @relation(fields: [productId], references: [id])
+  productId  Int?
+  vendor     Vendor?   @relation(fields: [vendorId], references: [id])
+  vendorId   Int?
 }
 
 model Order {
-  id                Int            @id @default(autoincrement())
-  customerId        String
-  customer          Customer       @relation(fields: [customerId], references: [id])
-  firstName         String
-  lastName          String
-  phone             String
-  email             String
-  address           String
-  city              String
-  nearestLandmark   String
-  couponCode        String?
-  total             Float
-  discount          Float
-  shippingFee       Float
-  orderProducts     OrderProduct[]
-  paymentMethod     PaymentMethod
-  deliveryMethod    DeliveryMethod
-  deliveryDay       DateTime?
-  deliveryStartTime DateTime?
-  deliveryEndTime   DateTime?
-  status            OrderStatus    @default(PENDING)
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  id              Int            @id @default(autoincrement())
+  customerId      String
+  customer        Customer       @relation(fields: [customerId], references: [id])
+  name            String
+  phone           String
+  email           String
+  address         String
+  city            String
+  nearestLandmark String
+  couponCode      String?
+  total           Float
+  discount        Float
+  shippingFee     Float
+  paymentMethod   PaymentMethod
+  deliveryMethod  DeliveryMethod
+  deliveryWeekDay String?
+  deliveryTime    String?
+  status          OrderStatus    @default(PENDING)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  orderProducts   OrderProduct[]
 }
 
 enum PaymentMethod {
@@ -157,7 +154,7 @@ enum OrderStatus {
 model OrderProduct {
   id            Int      @id @default(autoincrement())
   orderId       Int
-  order         Order    @relation(fields: [orderId], references: [id])
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId     Int
   product       Product  @relation(fields: [productId], references: [id])
   name          String
@@ -165,7 +162,6 @@ model OrderProduct {
   discount      Float
   quantity      Int
   isPriceIncTax Boolean
-  files         File[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
