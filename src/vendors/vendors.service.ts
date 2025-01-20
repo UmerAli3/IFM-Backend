@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateVendorDto } from './dto/create-vendor.dto';
 import { UpdateVendorDto } from './dto/update-vendor.dto';
 import { DbService } from '../db/db.service';
@@ -30,14 +30,24 @@ export class VendorsService {
   constructor(private dbService: DbService) {}
 
   async create({ password, ...createVendorDto }: CreateVendorDto) {
-    password = await bcrypt.hash(password, 10);
-    return this.dbService.vendor.create({
-      data: {
-        ...createVendorDto,
-        password,
-      },
-      select: this._vendorSelectQuery,
-    });
+    try {
+      password = await bcrypt.hash(password, 10);
+      const vendor = await this.dbService.vendor.create({
+        data: {
+          ...createVendorDto,
+          password,
+        },
+        select: this._vendorSelectQuery,
+      });
+      return vendor;
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2002') {
+          throw new BadRequestException('Email already exists');
+        }
+      }
+      throw e;
+    }
   }
 
   async findAll(page: number, perPage: number, search: string) {
