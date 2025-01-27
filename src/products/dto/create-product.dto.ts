@@ -1,7 +1,9 @@
 import {
   IsArray,
+  IsBoolean,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
@@ -37,6 +39,30 @@ export class CreateProductDto {
   @ValidateNested({ each: true })
   @Type(() => ArrayOfIds)
   fileIds: ArrayOfIds[];
+
+  @IsOptional()
+  @IsString()
+  unitName?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isPriceIncTax?: boolean;
+
+  @IsOptional()
+  @IsString()
+  overview?: string;
+
+  @IsOptional()
+  @IsString()
+  nutritionalBreakdown?: string;
+
+  @IsOptional()
+  @IsString()
+  nutritionalBreakdownUnit?: string;
+
+  @IsOptional()
+  @IsString()
+  allergyInformationWarningInfo?: string;
 }
 
 class ArrayOfIds {

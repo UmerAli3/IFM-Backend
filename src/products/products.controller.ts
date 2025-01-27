@@ -41,6 +41,20 @@ export class ProductsController {
     return this.productsService.findAll(page, perPage, { search, vendorId });
   }
 
+  @UseGuards(VendorAuthGuard)
+  @Get('vendors/self')
+  findAllVendorProducts(
+    @AuthUser() vendor: VendorJWTPayload,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('perPage', new DefaultValuePipe(10), ParseIntPipe) perPage: number,
+    @Query('search') search?: string,
+  ) {
+    return this.productsService.findAll(page, perPage, {
+      search,
+      vendorId: vendor.id,
+    });
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.productsService.findOne(+id);

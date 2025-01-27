@@ -1,9 +1,15 @@
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { BadRequestException, Injectable } from "@nestjs/common";
-import { DbService } from "../db/db.service";
-import { v4 as uuidv4 } from "uuid";
-import { ConfigService } from "@nestjs/config";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { DbService } from '../db/db.service';
+import { v4 as uuidv4 } from 'uuid';
+import { ConfigService } from '@nestjs/config';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { VendorJWTPayload } from '../guards/vendor-auth.guard';
 
 type UploadResult = {
   success: boolean;
@@ -26,7 +32,11 @@ export class FilesService {
     private configService: ConfigService,
   ) {}
 
-  async uploadFile(file: Express.Multer.File) {
+  async uploadFile(
+    file: Express.Multer.File,
+    vendor?: VendorJWTPayload,
+    productId?: number,
+  ) {
     const fileExtension: string = file.originalname.substring(
       file.originalname.lastIndexOf('.'),
     );
@@ -35,8 +45,8 @@ export class FilesService {
 
     const uploadResponse = await this._s3Upload(
       file,
-      `${bucketName}/files`,
-      fileName,
+      bucketName,
+      `/vendor-${vendor.id}/files/${fileName}`,
       file.mimetype,
     );
 
@@ -47,6 +57,8 @@ export class FilesService {
           type: file.mimetype,
           size: file.size / 1024, // size in KBs
           url: uploadResponse.data,
+          productId,
+          vendorId: vendor?.id,
         },
       });
     } else {
@@ -77,14 +89,11 @@ export class FilesService {
     };
   }
 
-  async getFile(fileId: number) {
+  async getFile(fileId: number, vendor?: VendorJWTPayload) {
     const fileObj = await this.db.file.findFirst({
       where: {
         id: fileId,
-      },
-      select: {
-        url: true,
-        type: true,
+        vendorId: vendor?.id,
       },
     });
 

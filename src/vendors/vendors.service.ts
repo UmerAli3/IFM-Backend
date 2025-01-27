@@ -23,6 +23,7 @@ export class VendorsService {
     mapLng: true,
     hasLocalPickups: true,
     operatingHours: true,
+    status: true,
     createdAt: true,
     updatedAt: true,
   };

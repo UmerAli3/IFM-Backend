@@ -9,19 +9,57 @@ import {
   Post,
   Query,
   UploadedFile,
-  UseInterceptors
-} from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
-import { FilesService } from "./files.service";
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { FilesService } from './files.service';
+import { VendorAuthGuard, VendorJWTPayload } from '../guards/vendor-auth.guard';
+import { AuthUser } from '../decorators/user.decorator';
 
 @Controller('files')
 export class FilesController {
   constructor(private fileService: FilesService) {}
 
   @Post('upload')
-  @UseInterceptors(FileInterceptor('file')) // UploadOptions -> removed from here
+  @UseInterceptors(FileInterceptor('file'))
   uploadFile(@UploadedFile() file: Express.Multer.File) {
     return this.fileService.uploadFile(file);
+  }
+
+  @UseGuards(VendorAuthGuard)
+  @Post('vendors/self/upload')
+  @UseInterceptors(FileInterceptor('file'))
+  uploadVendorFile(
+    @UploadedFile() file: Express.Multer.File,
+    @AuthUser() vendor: VendorJWTPayload,
+  ) {
+    return this.fileService.uploadFile(file, vendor);
+  }
+
+  @UseGuards(VendorAuthGuard)
+  @Get('vendors/self/:fileId')
+  async getVendorFile(
+    @Param('fileId', ParseIntPipe) fileId: number,
+    @AuthUser() vendor: VendorJWTPayload,
+  ) {
+    const data = await this.fileService.getFile(fileId, vendor);
+    if (data === null) {
+      throw new NotFoundException('File Not Found');
+    } else {
+      return data;
+    }
+  }
+
+  @UseGuards(VendorAuthGuard)
+  @Post('products/:productId/upload')
+  @UseInterceptors(FileInterceptor('file'))
+  uploadProductImage(
+    @UploadedFile() file: Express.Multer.File,
+    @Param('productId', ParseIntPipe) productId: number,
+    @AuthUser() vendor: VendorJWTPayload,
+  ) {
+    return this.fileService.uploadFile(file, vendor, productId);
   }
 
   @Get()

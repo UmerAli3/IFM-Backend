@@ -1,5 +1,3 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateVendorDto } from './create-vendor.dto';
 import { Status } from '@prisma/client';
 import {
   IsArray,
@@ -11,7 +9,19 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export class UpdateVendorDto extends PartialType(CreateVendorDto) {
+export class UpdateVendorDto {
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @IsOptional()
+  @IsString()
+  address?: string;
+
   @IsOptional()
   @IsEnum(Status)
   status?: Status;

@@ -4,6 +4,7 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { DbService } from '../db/db.service';
 import { Prisma } from '@prisma/client';
 import { VendorJWTPayload } from '../guards/vendor-auth.guard';
+import { FilesService } from '../files/files.service';
 
 @Injectable()
 export class ProductsService {
@@ -41,7 +42,10 @@ export class ProductsService {
     },
   };
 
-  constructor(private dbService: DbService) {}
+  constructor(
+    private dbService: DbService,
+    private filesService: FilesService,
+  ) {}
 
   create(
     { categoryIds, fileIds, ...createProductDto }: CreateProductDto,
@@ -91,22 +95,33 @@ export class ProductsService {
     };
   }
 
-  findOne(id: number) {
-    return this.dbService.product.findUnique({
+  async findOne(id: number) {
+    const product = await this.dbService.product.findUnique({
       where: {
         id,
       },
       select: this._productsSelectQuery,
     });
+    return {
+      ...product,
+      files: await Promise.all(
+        product.files.map(
+          async (file) => await this.filesService.getFile(file.id),
+        ),
+      ),
+    };
   }
 
-  update(id: number, updateProductDto: UpdateProductDto) {
+  update(id: number, { categoryIds, ...updateProductDto }: UpdateProductDto) {
     return this.dbService.product.update({
       where: {
         id,
       },
       data: {
         ...updateProductDto,
+        categories: {
+          set: categoryIds,
+        },
       },
       select: this._productsSelectQuery,
     });

@@ -1,10 +1,13 @@
 import {
+  IsArray,
   IsBoolean,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class UpdateProductDto {
   @IsOptional()
@@ -56,4 +59,15 @@ export class UpdateProductDto {
   @IsOptional()
   @IsString()
   allergyInformationWarningInfo?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ArrayOfIds)
+  categoryIds?: ArrayOfIds[];
+}
+
+class ArrayOfIds {
+  @IsNumber()
+  id: number;
 }
