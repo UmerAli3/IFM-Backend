@@ -1,0 +1,9 @@
+services:
+  ifm-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '${EXPOSED_PORT:-9020-9025}:8000'
+    deploy:
+      replicas: ${SCALING:-1}
