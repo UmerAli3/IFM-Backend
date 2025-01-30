@@ -9,9 +9,9 @@ async function bootstrap() {
       whitelist: true,
     }),
   );
-  app.use((req, res, next) => {
-    setTimeout(next, 1000);
-  });
+  // app.use((req, res, next) => {
+  //   setTimeout(next, 1000);
+  // });
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();
