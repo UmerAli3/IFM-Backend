@@ -28,7 +28,6 @@ export class VendorsController {
     return this.vendorsService.create(createVendorDto);
   }
 
-  @UseGuards(SuperAdminAuthGuard)
   @Get()
   findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
