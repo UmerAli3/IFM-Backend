@@ -14,7 +14,6 @@ import {
 import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
-import { CustomerAuthGuard } from '../guards/customer-auth.guard';
 import { AuthUser, CustomerAuthUser } from '../decorators/user.decorator';
 import { VendorAuthGuard, VendorJWTPayload } from '../guards/vendor-auth.guard';
 import { UserAuthGuard, UserJWTPayload } from '../guards/user-auth.guard';
@@ -24,13 +23,13 @@ import { Role } from '../constants/role';
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
-  @UseGuards(CustomerAuthGuard)
+  @UseGuards(UserAuthGuard)
   @Post()
   create(
     @Body() createOrderDto: CreateOrderDto,
-    @AuthUser() customer: CustomerAuthUser,
+    @AuthUser() customerOrVendor: UserJWTPayload,
   ) {
-    return this.ordersService.create(createOrderDto, customer);
+    return this.ordersService.create(createOrderDto, customerOrVendor);
   }
 
   @UseGuards(UserAuthGuard)

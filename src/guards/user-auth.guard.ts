@@ -51,7 +51,7 @@ export class UserAuthGuard implements CanActivate {
 }
 
 export type UserJWTPayload = {
-  id: string;
+  id: string | number;
   sub: string;
   email: string;
   roles: string;

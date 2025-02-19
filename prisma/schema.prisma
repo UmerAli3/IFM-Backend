@@ -51,6 +51,7 @@ model Category {
   id        Int       @id @default(autoincrement())
   name      String
   status    Status    @default(ACTIVE)
+  imagePath String?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   products  Product[]
@@ -110,14 +111,14 @@ model File {
 
 model Order {
   id              Int            @id @default(autoincrement())
-  customerId      String
-  customer        Customer       @relation(fields: [customerId], references: [id])
+  customerId      String?
+  customer        Customer?      @relation(fields: [customerId], references: [id])
   name            String
   phone           String
   email           String
   address         String
   city            String
-  nearestLandmark String
+  nearestLandmark String?
   couponCode      String?
   total           Float
   discount        Float

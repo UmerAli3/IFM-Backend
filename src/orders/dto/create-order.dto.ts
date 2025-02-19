@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsEmail,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -10,12 +11,25 @@ import { DeliveryMethod, PaymentMethod } from '@prisma/client';
 import { Type } from 'class-transformer';
 
 export class CreateOrderDto {
+  @IsOptional()
+  @IsString()
+  displayName?: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
   @IsString()
   address: string;
 
   @IsString()
   city: string;
 
+  @IsOptional()
   @IsString()
   nearestLandmark: string;
 
@@ -37,7 +51,7 @@ export class CreateOrderDto {
   productIds: ProductIdQuantity[];
 }
 
-class ProductIdQuantity {
+export class ProductIdQuantity {
   @IsNumber()
   id: number;
 

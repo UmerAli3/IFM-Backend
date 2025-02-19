@@ -1,14 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { DbService } from '../db/db.service';
-import { CustomerAuthUser } from '../decorators/user.decorator';
 import {
   DeliveryMethod,
   OrderStatus,
   PaymentMethod,
   Prisma,
 } from '@prisma/client';
+import { UserJWTPayload } from '../guards/user-auth.guard';
+import { Role } from '../constants/role';
 
 @Injectable()
 export class OrdersService {
@@ -49,7 +50,20 @@ export class OrdersService {
 
   constructor(private dbService: DbService) {}
 
-  async create(body: CreateOrderDto, customer: CustomerAuthUser) {
+  async create(body: CreateOrderDto, customerOrVendor: UserJWTPayload) {
+    const user =
+      customerOrVendor.roles === Role.CUSTOMER
+        ? await this.dbService.customer.findUnique({
+            where: {
+              id: customerOrVendor.id as string,
+            },
+          })
+        : undefined;
+
+    if (!user && (!body.displayName || !body.phone || !body.email)) {
+      throw new BadRequestException('Customer not found');
+    }
+
     const products = await this.dbService.product.findMany({
       where: {
         id: {
@@ -60,10 +74,10 @@ export class OrdersService {
 
     const order = await this.dbService.order.create({
       data: {
-        customerId: customer.id,
-        name: customer.displayName,
-        phone: customer.phone,
-        email: customer.email,
+        customerId: user?.id ?? undefined,
+        name: user?.displayName ?? body.displayName,
+        phone: user?.phone ?? body.phone,
+        email: user?.email ?? body.email,
         address: body.address,
         city: body.city,
         nearestLandmark: body.nearestLandmark,
