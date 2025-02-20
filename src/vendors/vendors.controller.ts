@@ -43,7 +43,6 @@ export class VendorsController {
     return this.vendorsService.findOne(+vendor.id);
   }
 
-  @UseGuards(SuperAdminAuthGuard)
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.vendorsService.findOne(+id);

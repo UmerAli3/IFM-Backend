@@ -71,18 +71,27 @@ export class ProductsService {
     perPage: number,
     { search, vendorId }: { search?: string; vendorId?: number },
   ) {
-    return {
-      data: await this.dbService.product.findMany({
-        take: perPage,
-        skip: page < 1 ? 0 : (page - 1) * perPage,
-        where: {
-          name: {
-            contains: search,
-          },
-          vendorId,
+    const data = await this.dbService.product.findMany({
+      take: perPage,
+      skip: page < 1 ? 0 : (page - 1) * perPage,
+      where: {
+        name: {
+          contains: search,
         },
-        select: this._productsSelectQuery,
-      }),
+        vendorId,
+      },
+      select: this._productsSelectQuery,
+    });
+
+    for (const product of data) {
+      for (const file of product.files) {
+        const obj = await this.filesService.getFile(file.id);
+        file.url = obj.url;
+      }
+    }
+
+    return {
+      data,
       total: await this.dbService.product.count({
         where: {
           name: {

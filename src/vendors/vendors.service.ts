@@ -4,6 +4,7 @@ import { UpdateVendorDto } from './dto/update-vendor.dto';
 import { DbService } from '../db/db.service';
 import * as bcrypt from 'bcrypt';
 import { Prisma } from '@prisma/client';
+import { FilesService } from '../files/files.service';
 
 @Injectable()
 export class VendorsService {
@@ -26,9 +27,13 @@ export class VendorsService {
     status: true,
     createdAt: true,
     updatedAt: true,
+    files: true,
   };
 
-  constructor(private dbService: DbService) {}
+  constructor(
+    private dbService: DbService,
+    private filesService: FilesService,
+  ) {}
 
   async create({ password, ...createVendorDto }: CreateVendorDto) {
     try {
@@ -52,17 +57,26 @@ export class VendorsService {
   }
 
   async findAll(page: number, perPage: number, search: string) {
-    return {
-      data: await this.dbService.vendor.findMany({
-        take: perPage,
-        skip: page < 1 ? 0 : (page - 1) * perPage,
-        where: {
-          name: {
-            contains: search,
-          },
+    const data = await this.dbService.vendor.findMany({
+      take: perPage,
+      skip: page < 1 ? 0 : (page - 1) * perPage,
+      where: {
+        name: {
+          contains: search,
         },
-        select: this._vendorSelectQuery,
-      }),
+      },
+      select: this._vendorSelectQuery,
+    });
+
+    for (const vendor of data) {
+      for (const file of vendor.files) {
+        const obj = await this.filesService.getFile(file.id);
+        file.url = obj.url;
+      }
+    }
+
+    return {
+      data,
       total: await this.dbService.vendor.count({
         where: {
           name: {
@@ -75,13 +89,20 @@ export class VendorsService {
     };
   }
 
-  findOne(id: number) {
-    return this.dbService.vendor.findUnique({
+  async findOne(id: number) {
+    const vendor = await this.dbService.vendor.findUnique({
       where: {
         id,
       },
       select: this._vendorSelectQuery,
     });
+
+    for (const file of vendor.files) {
+      const obj = await this.filesService.getFile(file.id);
+      file.url = obj.url;
+    }
+
+    return vendor;
   }
 
   update(id: number, updateVendorDto: UpdateVendorDto) {
