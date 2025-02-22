@@ -56,11 +56,18 @@ export class VendorsService {
     }
   }
 
-  async findAll(page: number, perPage: number, search: string) {
+  async findAll(
+    page: number,
+    perPage: number,
+    { search, vendorIds }: { search?: string; vendorIds?: number[] },
+  ) {
     const data = await this.dbService.vendor.findMany({
       take: perPage,
       skip: page < 1 ? 0 : (page - 1) * perPage,
       where: {
+        id: {
+          in: vendorIds,
+        },
         name: {
           contains: search,
         },

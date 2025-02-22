@@ -44,6 +44,7 @@ export class OrdersService {
         discount: true,
         quantity: true,
         isPriceIncTax: true,
+        productId: true,
       },
     },
   };

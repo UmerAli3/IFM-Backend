@@ -17,6 +17,7 @@ import { UpdateVendorDto } from './dto/update-vendor.dto';
 import { SuperAdminAuthGuard } from '../guards/super-admin-auth.guard';
 import { VendorAuthGuard, VendorJWTPayload } from '../guards/vendor-auth.guard';
 import { AuthUser } from '../decorators/user.decorator';
+import { ParseNumberArrayPipe } from '../pipes/parse-number-array-pipe';
 
 @Controller('vendors')
 export class VendorsController {
@@ -33,8 +34,9 @@ export class VendorsController {
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('perPage', new DefaultValuePipe(10), ParseIntPipe) perPage: number,
     @Query('search', new DefaultValuePipe('')) search: string,
+    @Query('vendorIds', new ParseNumberArrayPipe()) vendorIds?: number[],
   ) {
-    return this.vendorsService.findAll(page, perPage, search);
+    return this.vendorsService.findAll(page, perPage, { search, vendorIds });
   }
 
   @UseGuards(VendorAuthGuard)
