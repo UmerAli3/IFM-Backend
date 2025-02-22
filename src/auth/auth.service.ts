@@ -64,13 +64,28 @@ export class AuthService {
     };
   }
 
-  async customerSignUp({ pass, ...body }: CustomerSignUpRequestDto) {
+  async customerSignUp({ password, ...body }: CustomerSignUpRequestDto) {
     try {
-      const hashedPass = await bcrypt.hash(pass, 10);
+      const hashedPass = await bcrypt.hash(password, 10);
       const customer = await this.dbService.customer.create({
         data: {
-          ...body,
+          displayName: body.firstName,
+          firstName: body.firstName,
+          lastName: body.lastName,
+          dateOfBirthDay: body.dateOfBirthDay,
+          dateOfBirthMonth: body.dateOfBirthMonth,
+          dateOfBirthYear: body.dateOfBirthYear,
+          email: body.email,
           password: hashedPass,
+          phone: body.mobileNumber,
+          addresses: {
+            create: {
+              city: body.city,
+              nearestLandmark: body.nearestLandmark,
+              address: body.completeAddress,
+              phone: body.mobileNumber,
+            },
+          },
         },
       });
       const payload = {

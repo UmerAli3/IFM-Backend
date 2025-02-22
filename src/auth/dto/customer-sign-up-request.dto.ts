@@ -1,15 +1,59 @@
-import { IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export class CustomerSignUpRequestDto {
   @IsString()
-  displayName: string;
+  @IsNotEmpty()
+  firstName: string;
 
   @IsString()
-  phone: string;
+  @IsNotEmpty()
+  lastName: string;
 
   @IsString()
+  @IsNotEmpty()
+  dateOfBirthDay: string;
+
+  @IsString()
+  @IsNotEmpty()
+  dateOfBirthMonth: string;
+
+  @IsString()
+  @IsNotEmpty()
+  dateOfBirthYear: string;
+
+  @IsString()
+  @IsEmail()
   email: string;
 
   @IsString()
-  pass: string;
+  @IsNotEmpty()
+  password: string;
+
+  @IsString()
+  @IsNotEmpty()
+  city: string;
+
+  @IsOptional()
+  @IsString()
+  nearestLandmark?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  completeAddress: string;
+
+  @IsString()
+  @IsNotEmpty()
+  mobileNumber: string;
+
+  @IsBoolean()
+  rememberAccountDetails: boolean;
+
+  @IsBoolean()
+  emailMeWithNewsAndOffers: boolean;
 }
