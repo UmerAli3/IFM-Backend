@@ -76,10 +76,16 @@ export class VendorsService {
     });
 
     for (const vendor of data) {
+      const vendorFiles = [];
       for (const file of vendor.files) {
+        if (file.productId) {
+          continue;
+        }
         const obj = await this.filesService.getFile(file.id);
         file.url = obj.url;
+        vendorFiles.push(file);
       }
+      vendor.files = vendorFiles;
     }
 
     return {
@@ -104,12 +110,20 @@ export class VendorsService {
       select: this._vendorSelectQuery,
     });
 
+    const vendorFiles = [];
     for (const file of vendor.files) {
+      if (file.productId) {
+        continue;
+      }
       const obj = await this.filesService.getFile(file.id);
       file.url = obj.url;
+      vendorFiles.push(file);
     }
 
-    return vendor;
+    return {
+      ...vendor,
+      files: vendorFiles,
+    };
   }
 
   update(id: number, updateVendorDto: UpdateVendorDto) {
