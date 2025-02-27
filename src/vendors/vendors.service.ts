@@ -22,6 +22,8 @@ export class VendorsService {
     locateUrl: true,
     mapLat: true,
     mapLng: true,
+    mapEmbedCode: true,
+    deliveryHandling: true,
     hasLocalPickups: true,
     operatingHours: true,
     status: true,

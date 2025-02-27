@@ -1,4 +1,4 @@
-import { Status } from '@prisma/client';
+import { DeliveryHandling, Status } from '@prisma/client';
 import {
   IsArray,
   IsEnum,
@@ -65,6 +65,14 @@ export class UpdateVendorDto {
   @IsOptional()
   @IsNumber()
   mapLng?: number;
+
+  @IsOptional()
+  @IsString()
+  mapEmbedCode?: string;
+
+  @IsOptional()
+  @IsEnum(DeliveryHandling)
+  deliveryHandling?: DeliveryHandling;
 }
 
 class VendorOperatingHour {

@@ -52,11 +52,20 @@ export class AuthService {
     if (!isMatch) {
       throw new UnauthorizedException("Password doesn't match");
     }
+    await this.dbService.vendor.update({
+      where: {
+        id: vendor.id,
+      },
+      data: {
+        lastLoginAt: new Date(),
+      },
+    });
     const payload = {
       id: vendor.id,
       sub: vendor.name,
       email: vendor.email,
       roles: Role.VENDOR,
+      lastLoginAt: vendor.lastLoginAt,
     };
     return {
       ...payload,

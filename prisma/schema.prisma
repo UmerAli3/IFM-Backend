@@ -18,28 +18,36 @@ datasource db {
 }
 
 model Vendor {
-  id              Int       @id @default(autoincrement())
-  name            String
-  phone           String
-  address         String
-  email           String    @unique
-  password        String // Password for the users
-  lastLoginAt     DateTime?
-  bio             String?
-  location        String?
-  hasLocalPickups String?
-  story           String?
-  instagramUrl    String?
-  locateUrl       String?
-  mapLat          Float?
-  mapLng          Float?
-  status          Status    @default(ACTIVE)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id               Int              @id @default(autoincrement())
+  name             String
+  phone            String
+  address          String
+  email            String           @unique
+  password         String // Password for the users
+  lastLoginAt      DateTime?
+  bio              String?
+  location         String?
+  hasLocalPickups  String?
+  story            String?
+  instagramUrl     String?
+  locateUrl        String?
+  mapEmbedCode     String?          @db.Text
+  deliveryHandling DeliveryHandling @default(MARKET)
+  mapLat           Float?
+  mapLng           Float?
+  status           Status           @default(ACTIVE)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
   /// [VendorOperatingHours]
-  operatingHours  Json?     @default("[]")
-  products        Product[]
-  files           File[]
+  operatingHours   Json?            @default("[]")
+  products         Product[]
+  files            File[]
+}
+
+enum DeliveryHandling {
+  MARKET
+  VENDOR
+  IFM
 }
 
 enum Status {
