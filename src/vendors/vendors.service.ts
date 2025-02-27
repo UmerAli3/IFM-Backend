@@ -146,4 +146,25 @@ export class VendorsService {
       select: this._vendorSelectQuery,
     });
   }
+
+  async changePassword(id: number, oldPassword: string, newPassword: string) {
+    const vendor = await this.dbService.vendor.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!bcrypt.compareSync(oldPassword, vendor.password)) {
+      throw new BadRequestException('Old password is incorrect');
+    }
+
+    return this.dbService.vendor.update({
+      where: {
+        id,
+      },
+      data: {
+        password: bcrypt.hashSync(newPassword, 10),
+      },
+    });
+  }
 }

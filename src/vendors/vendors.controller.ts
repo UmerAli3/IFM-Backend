@@ -18,6 +18,7 @@ import { SuperAdminAuthGuard } from '../guards/super-admin-auth.guard';
 import { VendorAuthGuard, VendorJWTPayload } from '../guards/vendor-auth.guard';
 import { AuthUser } from '../decorators/user.decorator';
 import { ParseNumberArrayPipe } from '../pipes/parse-number-array-pipe';
+import * as bcrypt from 'bcrypt';
 
 @Controller('vendors')
 export class VendorsController {
@@ -69,5 +70,27 @@ export class VendorsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.vendorsService.remove(+id);
+  }
+
+  @UseGuards(VendorAuthGuard)
+  @Post('password')
+  changePassword(
+    @Body() body: { oldPassword: string; newPassword: string },
+    @AuthUser() vendor: VendorJWTPayload,
+  ) {
+    return this.vendorsService.changePassword(
+      vendor.id,
+      body.oldPassword,
+      body.newPassword,
+    );
+  }
+
+  @UseGuards(SuperAdminAuthGuard)
+  @Post('change-password')
+  changeVendorPassword(@Body() body: { id: number; password: string }) {
+    const hashedPassword = bcrypt.hashSync(body.password, 10);
+    return this.vendorsService.update(body.id, {
+      password: hashedPassword,
+    } as any);
   }
 }
