@@ -41,6 +41,8 @@ export class OrdersController {
     @AuthUser() user: UserJWTPayload & (VendorJWTPayload | CustomerAuthUser),
   ) {
     switch (user.roles) {
+      case Role.SUPER_ADMIN:
+        return this.ordersService.findAll(page, perPage, { search });
       case Role.CUSTOMER:
         return this.ordersService.findAll(page, perPage, {
           search,
