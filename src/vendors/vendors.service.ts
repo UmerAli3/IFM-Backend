@@ -128,14 +128,17 @@ export class VendorsService {
     };
   }
 
-  update(id: number, updateVendorDto: UpdateVendorDto) {
+  async update(id: number, updateVendorDto: UpdateVendorDto) {
+    const data = { ...updateVendorDto };
+
+    if (updateVendorDto.password) {
+      data.password = await bcrypt.hash(updateVendorDto.password, 10);
+    }
     return this.dbService.vendor.update({
       where: {
         id,
       },
-      data: {
-        ...updateVendorDto,
-      },
+      data,
       select: this._vendorSelectQuery,
     });
   }

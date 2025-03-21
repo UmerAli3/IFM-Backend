@@ -5,6 +5,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  MinLength,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -73,6 +74,11 @@ export class UpdateVendorDto {
   @IsOptional()
   @IsEnum(DeliveryHandling)
   deliveryHandling?: DeliveryHandling;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(6, { message: `Password must be at least 6 characters` })
+  password?: string;
 }
 
 class VendorOperatingHour {

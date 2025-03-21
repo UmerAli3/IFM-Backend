@@ -53,11 +53,11 @@ export class VendorsController {
 
   @UseGuards(VendorAuthGuard)
   @Patch('self')
-  updateSelf(
+  async updateSelf(
     @AuthUser() vendor: VendorJWTPayload,
     @Body() updateVendorDto: UpdateVendorDto,
   ) {
-    return this.vendorsService.update(+vendor.id, updateVendorDto);
+    return await this.vendorsService.update(+vendor.id, updateVendorDto);
   }
 
   @UseGuards(SuperAdminAuthGuard)
