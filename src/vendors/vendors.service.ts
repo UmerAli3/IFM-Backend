@@ -3,7 +3,7 @@ import { CreateVendorDto } from './dto/create-vendor.dto';
 import { UpdateVendorDto } from './dto/update-vendor.dto';
 import { DbService } from '../db/db.service';
 import * as bcrypt from 'bcrypt';
-import { Prisma } from '@prisma/client';
+import { Prisma, Status } from '@prisma/client';
 import { FilesService } from '../files/files.service';
 
 @Injectable()
@@ -73,6 +73,7 @@ export class VendorsService {
         name: {
           contains: search,
         },
+        status: Status.ACTIVE,
       },
       select: this._vendorSelectQuery,
     });
@@ -97,6 +98,7 @@ export class VendorsService {
           name: {
             contains: search,
           },
+          status: Status.ACTIVE,
         },
       }),
       page,
