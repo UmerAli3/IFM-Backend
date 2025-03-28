@@ -1,6 +1,7 @@
 import { DeliveryHandling, Status } from '@prisma/client';
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -79,6 +80,10 @@ export class UpdateVendorDto {
   @IsString()
   @MinLength(6, { message: `Password must be at least 6 characters` })
   password?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  acceptedTerms?: boolean;
 }
 
 class VendorOperatingHour {

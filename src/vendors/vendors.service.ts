@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateVendorDto } from './dto/create-vendor.dto';
 import { UpdateVendorDto } from './dto/update-vendor.dto';
 import { DbService } from '../db/db.service';
@@ -30,6 +34,8 @@ export class VendorsService {
     createdAt: true,
     updatedAt: true,
     files: true,
+    acceptedTerms: true,
+    isProducerOfTheWeek: true,
   };
 
   constructor(
@@ -177,5 +183,57 @@ export class VendorsService {
         password: bcrypt.hashSync(newPassword, 10),
       },
     });
+  }
+
+  async findProducerOfTheWeek() {
+    const vendor = await this.dbService.vendor.findFirst({
+      where: {
+        isProducerOfTheWeek: true,
+      },
+      select: { ...this._vendorSelectQuery },
+    });
+    if (!vendor) {
+      throw new NotFoundException('No Producer of the Week found');
+    }
+
+    const vendorFiles = [];
+    for (const file of vendor.files) {
+      if (file.productId) {
+        continue;
+      }
+      const obj = await this.filesService.getFile(file.id);
+      file.url = obj.url;
+      vendorFiles.push(file);
+    }
+
+    return {
+      ...vendor,
+      files: vendorFiles,
+    };
+  }
+
+  async makeProducerOfTheWeek(vendorId: number) {
+    const existingVendor = await this.dbService.vendor.findUnique({
+      where: { id: vendorId },
+    });
+
+    if (!existingVendor) {
+      throw new NotFoundException(`Vendor with ID ${vendorId} not found`);
+    }
+
+    await this.dbService.vendor.updateMany({
+      where: { isProducerOfTheWeek: true },
+      data: { isProducerOfTheWeek: false },
+    });
+
+    const updatedVendor = await this.dbService.vendor.update({
+      where: { id: vendorId },
+      data: { isProducerOfTheWeek: true },
+    });
+
+    return {
+      message: 'Vendor is now Producer of the Week',
+      vendor: updatedVendor,
+    };
   }
 }

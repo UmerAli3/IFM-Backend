@@ -52,6 +52,11 @@ export class VendorsController {
     return this.vendorsService.findOne(+vendor.id);
   }
 
+  @Get('producer-of-the-week')
+  findProducerOfTheWeek() {
+    return this.vendorsService.findProducerOfTheWeek();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.vendorsService.findOne(+id);
@@ -64,6 +69,12 @@ export class VendorsController {
     @Body() updateVendorDto: UpdateVendorDto,
   ) {
     return await this.vendorsService.update(+vendor.id, updateVendorDto);
+  }
+
+  @UseGuards(SuperAdminAuthGuard)
+  @Patch(':id/make-producer-of-the-week')
+  async makeProducerOfTheWeek(@Param('id') id: string) {
+    return this.vendorsService.makeProducerOfTheWeek(Number(id));
   }
 
   @UseGuards(SuperAdminAuthGuard)
