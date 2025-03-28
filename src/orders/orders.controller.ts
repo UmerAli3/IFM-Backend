@@ -62,6 +62,12 @@ export class OrdersController {
     return this.ordersService.findOne(+id);
   }
 
+  @UseGuards(UserAuthGuard)
+  @Get(':id/pay') // Insert this
+  async initiatePayment(@Param('id') id: string) {
+    return await this.ordersService.initiatePayment(parseInt(id));
+  }
+
   @UseGuards(VendorAuthGuard)
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateOrderDto: UpdateOrderDto) {
