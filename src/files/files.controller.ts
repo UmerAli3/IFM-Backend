@@ -38,6 +38,16 @@ export class FilesController {
   }
 
   @UseGuards(VendorAuthGuard)
+  @Post('vendors/self/upload/story-image')
+  @UseInterceptors(FileInterceptor('file'))
+  uploadVendorStoryImage(
+    @UploadedFile() file: Express.Multer.File,
+    @AuthUser() vendor: VendorJWTPayload,
+  ) {
+    return this.fileService.uploadStoryImage(file, vendor);
+  }
+
+  @UseGuards(VendorAuthGuard)
   @Get('vendors/self/:fileId')
   async getVendorFile(
     @Param('fileId', ParseIntPipe) fileId: number,

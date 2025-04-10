@@ -123,18 +123,19 @@ model Address {
 }
 
 model File {
-  id        Int      @id @default(autoincrement()) // Unique identifier for each files
-  name      String // Name of the files
-  type      String // Type of the files (e.g., image/png, application/pdf)
-  size      Int // Size of the files in bytes
-  url       String // URL where the files is stored
-  thumbnail String? // URL where the thumbnail is stored
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  product   Product? @relation(fields: [productId], references: [id])
-  productId Int?
-  vendor    Vendor?  @relation(fields: [vendorId], references: [id])
-  vendorId  Int?
+  id           Int      @id @default(autoincrement()) // Unique identifier for each files
+  name         String // Name of the files
+  type         String // Type of the files (e.g., image/png, application/pdf)
+  size         Int // Size of the files in bytes
+  url          String // URL where the files is stored
+  thumbnail    String? // URL where the thumbnail is stored
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  product      Product? @relation(fields: [productId], references: [id])
+  productId    Int?
+  vendor       Vendor?  @relation(fields: [vendorId], references: [id])
+  vendorId     Int?
+  isStoryImage Boolean? @default(false)
 }
 
 model Order {

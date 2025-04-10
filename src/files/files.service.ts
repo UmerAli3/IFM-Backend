@@ -65,6 +65,50 @@ export class FilesService {
       throw new BadRequestException('File upload failure...');
     }
   }
+  async uploadStoryImage(file: Express.Multer.File, vendor: VendorJWTPayload) {
+    const fileExtension: string = file.originalname.substring(
+      file.originalname.lastIndexOf('.'),
+    );
+    const allowedExtensions = ['.png', '.jpg', '.jpeg'];
+    if (!allowedExtensions.includes(fileExtension)) {
+      throw new BadRequestException(
+        'Invalid file type. Only PNG, JPG, and JPEG are allowed.',
+      );
+    }
+    const fileName: string = String(uuidv4()) + fileExtension;
+    const bucketName = this.configService.get<string>('AWS_S3_BUCKET_NAME');
+
+    const existingStoryImage = await this.dbService.file.findFirst({
+      where: {
+        vendorId: vendor.id,
+        isStoryImage: true,
+      },
+    });
+    const uploadResponse = await this._s3Upload(
+      file,
+      bucketName,
+      `/vendor-${vendor.id}/files/${fileName}`,
+      file.mimetype,
+    );
+
+    if (uploadResponse.success) {
+      if (existingStoryImage) {
+        await this.deleteFile(existingStoryImage.id);
+      }
+      return this.db.file.create({
+        data: {
+          name: file.originalname,
+          type: file.mimetype,
+          size: file.size / 1024,
+          url: uploadResponse.data,
+          vendorId: vendor?.id,
+          isStoryImage: true,
+        },
+      });
+    } else {
+      throw new BadRequestException('File upload failure...');
+    }
+  }
 
   async findAll(page: number, perPage: number, search: string) {
     return {
