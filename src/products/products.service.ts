@@ -5,6 +5,7 @@ import { DbService } from '../db/db.service';
 import { Prisma } from '@prisma/client';
 import { VendorJWTPayload } from '../guards/vendor-auth.guard';
 import { FilesService } from '../files/files.service';
+import { ProductSortOption } from 'src/constants/enums';
 
 @Injectable()
 export class ProductsService {
@@ -69,24 +70,50 @@ export class ProductsService {
   async findAll(
     page: number,
     perPage: number,
-    {
-      search,
-      vendorId,
-      productIds,
-    }: { search?: string; vendorId?: number; productIds?: number[] },
+    payload: {
+      search?: string;
+      vendorId?: number;
+      productIds?: number[];
+      categoryId?: number;
+      sort?: string;
+    },
   ) {
+    const orderBy: any = [];
+
+    const whereCondition: any = {
+      name: { contains: payload.search || '' },
+      vendorId: payload.vendorId ? payload.vendorId : {},
+      ...(payload.categoryId
+        ? { categories: { some: { id: payload.categoryId } } }
+        : {}),
+      ...(payload.productIds ? { id: { in: payload.productIds } } : {}),
+    };
+
+    if (payload.sort) {
+      switch (payload.sort) {
+        case ProductSortOption.BEST_SELLING:
+          orderBy.push({ orderProducts: { _count: 'desc' } });
+          break;
+        case ProductSortOption.PRICE_LOW_TO_HIGH:
+          orderBy.push({ price: 'asc' });
+          break;
+        case ProductSortOption.PRICE_HIGH_TO_LOW:
+          orderBy.push({ price: 'desc' });
+          break;
+        case ProductSortOption.OLDEST:
+          orderBy.push({ createdAt: 'asc' });
+          break;
+        case ProductSortOption.LATEST:
+          orderBy.push({ createdAt: 'desc' });
+          break;
+      }
+    }
+
     const data = await this.dbService.product.findMany({
       take: perPage,
       skip: page < 1 ? 0 : (page - 1) * perPage,
-      where: {
-        id: {
-          in: productIds,
-        },
-        name: {
-          contains: search,
-        },
-        vendorId,
-      },
+      where: whereCondition,
+      orderBy,
       select: this._productsSelectQuery,
     });
 
@@ -100,11 +127,7 @@ export class ProductsService {
     return {
       data,
       total: await this.dbService.product.count({
-        where: {
-          name: {
-            contains: search,
-          },
-        },
+        where: whereCondition,
       }),
       page,
       perPage,

@@ -16,7 +16,7 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { VendorAuthGuard, VendorJWTPayload } from '../guards/vendor-auth.guard';
 import { AuthUser } from '../decorators/user.decorator';
-import { ParseNumberArrayPipe } from '../pipes/parse-number-array-pipe';
+import { FindAllProductsDto } from './dto/find-products.dto';
 
 @Controller('products')
 export class ProductsController {
@@ -32,18 +32,23 @@ export class ProductsController {
   }
 
   @Get()
-  findAll(
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-    @Query('perPage', new DefaultValuePipe(10), ParseIntPipe) perPage: number,
-    @Query('search') search?: string,
-    @Query('vendorId', new ParseIntPipe({ optional: true })) vendorId?: number,
-    @Query('productIds', new ParseNumberArrayPipe())
-    productIds?: number[],
-  ) {
+  findAll(@Query() query: FindAllProductsDto) {
+    const {
+      page,
+      perPage,
+      search,
+      vendorId,
+      productIds,
+      categoryId,
+      sort = 'featured',
+    } = query;
+
     return this.productsService.findAll(page, perPage, {
       search,
       vendorId,
       productIds,
+      categoryId,
+      sort,
     });
   }
 
