@@ -1,5 +1,5 @@
-import { diskStorage } from "multer";
-import fs from "node:fs";
+import { diskStorage } from 'multer';
+import fs from 'node:fs';
 
 const getUploadDirectory = (organizationId) => {
   // create directory for year, month, day
