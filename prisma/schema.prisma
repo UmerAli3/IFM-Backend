@@ -68,27 +68,28 @@ model Category {
 }
 
 model Product {
-  id                            Int            @id @default(autoincrement())
+  id                            Int             @id @default(autoincrement())
   sku                           String
-  name                          String         @db.Text
-  description                   String         @db.Text
+  name                          String          @db.Text
+  description                   String          @db.Text
   price                         Float
   unitName                      String?
-  isPriceIncTax                 Boolean?       @default(true)
-  overview                      String?        @db.Text
-  nutritionalBreakdown          String?        @db.Text
+  isPriceIncTax                 Boolean?        @default(true)
+  overview                      String?         @db.Text
+  nutritionalBreakdown          String?         @db.Text
   nutritionalBreakdownUnit      String?
-  allergyInformationWarningInfo String?        @db.Text
+  allergyInformationWarningInfo String?         @db.Text
   vendorId                      Int
-  vendor                        Vendor         @relation(fields: [vendorId], references: [id])
-  status                        Status         @default(ACTIVE)
+  vendor                        Vendor          @relation(fields: [vendorId], references: [id])
+  status                        Status          @default(ACTIVE)
   stock                         Float
   discount                      Float
-  createdAt                     DateTime       @default(now())
-  updatedAt                     DateTime       @updatedAt
+  createdAt                     DateTime        @default(now())
+  updatedAt                     DateTime        @updatedAt
   categories                    Category[]
   files                         File[]
   orderProducts                 OrderProduct[]
+  WishlistItems                 WishlistItems[]
 }
 
 model Customer {
@@ -108,6 +109,7 @@ model Customer {
   updatedAt        DateTime  @updatedAt
   orders           Order[]
   addresses        Address[]
+  Wishlist         Wishlist?
 }
 
 model Address {
@@ -194,4 +196,23 @@ model OrderProduct {
   isPriceIncTax Boolean
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+model Wishlist {
+  id         Int             @id @default(autoincrement())
+  customerId String          @unique
+  customer   Customer        @relation(fields: [customerId], references: [id])
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  items      WishlistItems[]
+}
+
+model WishlistItems {
+  id         Int      @id @default(autoincrement())
+  wishlistId Int
+  productId  Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  product    Product  @relation(fields: [productId], references: [id])
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id])
 }

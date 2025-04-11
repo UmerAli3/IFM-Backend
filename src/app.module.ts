@@ -14,6 +14,7 @@ import { OrdersModule } from './orders/orders.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { UsersModule } from './users/users.module';
+import { WishlistModule } from './wishlist/wishlist.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { UsersModule } from './users/users.module';
     ProductsModule,
     OrdersModule,
     UsersModule,
+    WishlistModule,
   ],
   controllers: [AppController],
   providers: [AppService],
