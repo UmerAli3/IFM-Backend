@@ -106,34 +106,48 @@ export class WishlistService {
   async addToWishlist(customerId: string, payload: AddToWishlistDto) {
     const { productId } = payload;
 
-    const wishlist = await this.dbService.wishlist.findUnique({
+    const product = await this.dbService.product.findUnique({
+      where: { id: productId },
+    });
+
+    if (!product) {
+      throw new HttpException('Product not found', HttpStatus.NOT_FOUND);
+    }
+
+    let wishlist = await this.dbService.wishlist.findUnique({
       where: { customerId },
     });
 
     if (!wishlist) {
-      throw new NotFoundException('Wishlist not found');
+      wishlist = await this.dbService.wishlist.create({
+        data: {
+          customerId,
+          items: {
+            create: [{ productId }],
+          },
+        },
+      });
+    } else {
+      const existingItem = await this.dbService.wishlistItems.findFirst({
+        where: { wishlistId: wishlist.id, productId },
+      });
+
+      if (existingItem) {
+        throw new HttpException(
+          'Product already exists in the wishlist',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      await this.dbService.wishlistItems.create({
+        data: {
+          wishlistId: wishlist.id,
+          productId,
+        },
+      });
     }
 
-    // Add product to the wishlist
-    const existingItem = await this.dbService.wishlistItems.findFirst({
-      where: { wishlistId: wishlist.id, productId },
-    });
-
-    if (existingItem) {
-      throw new HttpException(
-        'Product already exists in the wishlist',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
-    const wishlistItem = await this.dbService.wishlistItems.create({
-      data: {
-        wishlistId: wishlist.id,
-        productId,
-      },
-    });
-
-    return wishlistItem;
+    return wishlist;
   }
 
   async removeFromWishlist(customerId: string, productId: number) {

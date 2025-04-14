@@ -65,7 +65,7 @@ export class FilesService {
       throw new BadRequestException('File upload failure...');
     }
   }
-  async uploadStoryImage(file: Express.Multer.File, vendor: VendorJWTPayload) {
+  async uploadStoryImage(file: Express.Multer.File, vendorId: number) {
     const fileExtension: string = file.originalname.substring(
       file.originalname.lastIndexOf('.'),
     );
@@ -80,14 +80,14 @@ export class FilesService {
 
     const existingStoryImage = await this.dbService.file.findFirst({
       where: {
-        vendorId: vendor.id,
+        vendorId: vendorId,
         isStoryImage: true,
       },
     });
     const uploadResponse = await this._s3Upload(
       file,
       bucketName,
-      `/vendor-${vendor.id}/files/${fileName}`,
+      `/vendor-${vendorId}/files/${fileName}`,
       file.mimetype,
     );
 
@@ -101,7 +101,7 @@ export class FilesService {
           type: file.mimetype,
           size: file.size / 1024,
           url: uploadResponse.data,
-          vendorId: vendor?.id,
+          vendorId: vendorId,
           isStoryImage: true,
         },
       });

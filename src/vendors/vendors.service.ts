@@ -140,9 +140,15 @@ export class VendorsService {
     };
   }
 
-  async update(id: number, updateVendorDto: UpdateVendorDto) {
+  async update(
+    id: number,
+    updateVendorDto: UpdateVendorDto,
+    storyImage?: Express.Multer.File,
+  ) {
     const data = { ...updateVendorDto };
-
+    if (storyImage) {
+      await this.filesService.uploadStoryImage(storyImage, id);
+    }
     if (updateVendorDto.password) {
       data.password = await bcrypt.hash(updateVendorDto.password, 10);
     }

@@ -44,7 +44,7 @@ export class FilesController {
     @UploadedFile() file: Express.Multer.File,
     @AuthUser() vendor: VendorJWTPayload,
   ) {
-    return this.fileService.uploadStoryImage(file, vendor);
+    return this.fileService.uploadStoryImage(file, vendor.id);
   }
 
   @UseGuards(VendorAuthGuard)

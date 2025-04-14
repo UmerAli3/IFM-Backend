@@ -9,7 +9,9 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { VendorsService } from './vendors.service';
 import { CreateVendorDto } from './dto/create-vendor.dto';
@@ -20,6 +22,7 @@ import { AuthUser } from '../decorators/user.decorator';
 import { ParseNumberArrayPipe } from '../pipes/parse-number-array-pipe';
 import * as bcrypt from 'bcrypt';
 import { Status } from '@prisma/client';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('vendors')
 export class VendorsController {
@@ -64,11 +67,17 @@ export class VendorsController {
 
   @UseGuards(VendorAuthGuard)
   @Patch('self')
+  @UseInterceptors(FileInterceptor('storyImage'))
   async updateSelf(
+    @UploadedFile() storyImage: Express.Multer.File,
     @AuthUser() vendor: VendorJWTPayload,
     @Body() updateVendorDto: UpdateVendorDto,
   ) {
-    return await this.vendorsService.update(+vendor.id, updateVendorDto);
+    return await this.vendorsService.update(
+      +vendor.id,
+      updateVendorDto,
+      storyImage,
+    );
   }
 
   @UseGuards(SuperAdminAuthGuard)
