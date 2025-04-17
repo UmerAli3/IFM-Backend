@@ -16,6 +16,8 @@ import { join } from 'path';
 import { UsersModule } from './users/users.module';
 import { WishlistModule } from './wishlist/wishlist.module';
 
+import { AnnouncementModule } from './announcement/announcement.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -52,6 +54,7 @@ import { WishlistModule } from './wishlist/wishlist.module';
     OrdersModule,
     UsersModule,
     WishlistModule,
+    AnnouncementModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -216,3 +216,21 @@ model WishlistItems {
   product    Product  @relation(fields: [productId], references: [id])
   wishlist   Wishlist @relation(fields: [wishlistId], references: [id])
 }
+
+model Announcement {
+  id             Int       @id @default(autoincrement())
+  title          String?
+  content        String
+  link           String?
+  isActive       Boolean   @default(true)
+  expirationDate DateTime?
+  priority       Priority  @default(MEDIUM)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
