@@ -16,10 +16,14 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { FilesService } from './files.service';
 import { VendorAuthGuard, VendorJWTPayload } from '../guards/vendor-auth.guard';
 import { AuthUser } from '../decorators/user.decorator';
+import { S3SyncService } from './s3-sync.service';
 
 @Controller('files')
 export class FilesController {
-  constructor(private fileService: FilesService) {}
+  constructor(
+    private fileService: FilesService,
+    private s3SyncService: S3SyncService,
+  ) {}
 
   @Post('upload')
   @UseInterceptors(FileInterceptor('file'))
@@ -35,6 +39,11 @@ export class FilesController {
     @AuthUser() vendor: VendorJWTPayload,
   ) {
     return this.fileService.uploadFile(file, vendor);
+  }
+
+  @Get('s3-sync')
+  async syncS3() {
+    return this.s3SyncService.downloadEntireBucket();
   }
 
   @UseGuards(VendorAuthGuard)
