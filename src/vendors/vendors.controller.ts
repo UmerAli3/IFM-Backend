@@ -33,6 +33,20 @@ export class VendorsController {
     return this.vendorsService.create(createVendorDto);
   }
 
+  @UseGuards(SuperAdminAuthGuard)
+  @Get('super-admin')
+  findAllSuperAdmin(
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('perPage', new DefaultValuePipe(10), ParseIntPipe) perPage: number,
+    @Query('search', new DefaultValuePipe('')) search: string,
+    @Query('vendorIds', new ParseNumberArrayPipe()) vendorIds?: number[],
+  ) {
+    return this.vendorsService.findAll(page, perPage, {
+      search,
+      vendorIds,
+    });
+  }
+
   @Get()
   findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
