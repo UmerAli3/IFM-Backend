@@ -7,3 +7,5 @@ services:
       - '${EXPOSED_PORT:-9020-9025}:8000'
     deploy:
       replicas: ${SCALING:-1}
+    volumes:
+      - /var/www/ifm-uploads:/usr/src/app/uploads
