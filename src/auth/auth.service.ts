@@ -9,7 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { DbService } from '../db/db.service';
 import * as bcrypt from 'bcrypt';
 import { CustomerSignUpRequestDto } from './dto/customer-sign-up-request.dto';
-import { Prisma } from '@prisma/client';
+import { Prisma, Status } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
@@ -46,7 +46,10 @@ export class AuthService {
       },
     });
     if (!vendor) {
-      throw new UnauthorizedException('Vendor not found');
+      throw new UnauthorizedException('Vendor not found with this email');
+    }
+    if (vendor.status !== Status.ACTIVE) {
+      throw new UnauthorizedException('Vendor is not active');
     }
     const isMatch = await bcrypt.compare(pass, vendor.password);
     if (!isMatch) {
