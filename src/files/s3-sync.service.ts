@@ -51,6 +51,7 @@ export class S3SyncService {
         await this.downloadSingleFile(object.Key);
       }
 
+      console.log(`All files downloaded successfully to ${this.uploadDir}`);
       return {
         message: `All files downloaded successfully to ${this.uploadDir}`,
       };
