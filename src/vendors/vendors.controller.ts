@@ -20,7 +20,6 @@ import { SuperAdminAuthGuard } from '../guards/super-admin-auth.guard';
 import { VendorAuthGuard, VendorJWTPayload } from '../guards/vendor-auth.guard';
 import { AuthUser } from '../decorators/user.decorator';
 import { ParseNumberArrayPipe } from '../pipes/parse-number-array-pipe';
-import * as bcrypt from 'bcrypt';
 import { Status } from '@prisma/client';
 import { FileInterceptor } from '@nestjs/platform-express';
 
@@ -114,9 +113,10 @@ export class VendorsController {
   @UseGuards(SuperAdminAuthGuard)
   @Post('change-password')
   changeVendorPassword(@Body() body: { id: number; password: string }) {
-    const hashedPassword = bcrypt.hashSync(body.password, 10);
+    // const hashedPassword = bcrypt.hashSync(body.password, 10);
     return this.vendorsService.update(body.id, {
-      password: hashedPassword,
+      // password: hashedPassword,
+      password: body.password,
     } as any);
   }
 }
