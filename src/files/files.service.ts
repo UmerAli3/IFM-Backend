@@ -145,7 +145,6 @@ export class FilesService {
       await fs.unlink(absolutePath);
     } catch (error) {
       console.error('File delete error:', error);
-      throw new BadRequestException('File delete failure...');
     }
 
     return this.db.file.delete({
