@@ -41,7 +41,7 @@ export class FilesService {
         name: file.originalname,
         type: file.mimetype,
         size: file.size / 1024, // size in KBs
-        url: relativePath.replace(/\\/g, '/'), // For Windows compatibility
+        url: '/' + relativePath.replace(/\\/g, '/'), // For Windows compatibility
         productId,
         vendorId: vendor?.id,
       },
@@ -84,7 +84,7 @@ export class FilesService {
         name: file.originalname,
         type: file.mimetype,
         size: file.size / 1024,
-        url: relativePath.replace(/\\/g, '/'),
+        url: '/' + relativePath.replace(/\\/g, '/'),
         vendorId: vendorId,
         isStoryImage: true,
       },
@@ -139,7 +139,7 @@ export class FilesService {
       throw new BadRequestException('File not found');
     }
 
-    const absolutePath = path.join(process.cwd(), fileObj.url);
+    const absolutePath = path.join(process.cwd(), fileObj.url.slice(1));
 
     try {
       await fs.unlink(absolutePath);

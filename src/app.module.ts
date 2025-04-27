@@ -45,6 +45,7 @@ import { AnnouncementModule } from './announcement/announcement.module';
     }),
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', '..', 'uploads'),
+      serveRoot: '/uploads',
     }),
     SuperAdminModule,
     VendorsModule,
