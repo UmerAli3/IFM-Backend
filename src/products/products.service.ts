@@ -81,8 +81,8 @@ export class ProductsService {
     const orderBy: any = [];
 
     const whereCondition: any = {
-      name: { contains: payload.search || '' },
-      vendorId: payload.vendorId ? payload.vendorId : {},
+      name: payload.search ? { contains: payload.search } : undefined,
+      vendorId: payload.vendorId ? payload.vendorId : undefined,
       ...(payload.categoryId
         ? { categories: { some: { id: payload.categoryId } } }
         : {}),

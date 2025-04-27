@@ -1,10 +1,10 @@
 import {
-  IsOptional,
-  IsString,
-  IsInt,
   IsArray,
   IsEnum,
+  IsInt,
+  IsOptional,
   IsPositive,
+  IsString,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ProductSortOption } from 'src/constants/enums';
@@ -14,7 +14,7 @@ export class FindAllProductsDto {
   @IsInt()
   @IsPositive()
   @Type(() => Number)
-  page: number = 2;
+  page: number = 1;
 
   @IsOptional()
   @IsInt()
