@@ -25,10 +25,10 @@ model Vendor {
   email               String           @unique
   password            String // Password for the users
   lastLoginAt         DateTime?
-  bio                 String?
+  bio                 String?          @db.Text
   location            String?
   hasLocalPickups     String?
-  story               String?
+  story               String?          @db.Text
   instagramUrl        String?
   locateUrl           String?
   mapEmbedCode        String?          @db.Text
