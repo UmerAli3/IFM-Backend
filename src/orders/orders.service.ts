@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { DbService } from '../db/db.service';
+import { PaymentService } from '../payment/payment.service'; // Insert this
 import {
   DeliveryMethod,
   OrderStatus,
@@ -30,6 +31,8 @@ export class OrdersService {
     status: true,
     createdAt: true,
     updatedAt: true,
+    paymentOrderId: true,
+    paymentStatus: true,
     customer: {
       select: {
         id: true,
@@ -49,7 +52,10 @@ export class OrdersService {
     },
   };
 
-  constructor(private dbService: DbService) {}
+  constructor(
+    private dbService: DbService,
+    private paymentService: PaymentService,
+  ) {}
 
   async create(body: CreateOrderDto, customerOrVendor: UserJWTPayload) {
     const user =
@@ -254,5 +260,16 @@ export class OrdersService {
         status: OrderStatus.PENDING,
       },
     });
+  }
+
+  async initiatePayment(id: number) {
+    const order = await this.findOne(id);
+    if (!order) {
+      throw new BadRequestException('Order not found');
+    }
+    if (order.paymentMethod !== 'ONLINE') {
+      throw new BadRequestException('Payment method must be ONLINE');
+    }
+    return this.paymentService.generateHostedPageLink(id);
   }
 }

@@ -15,8 +15,9 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { UsersModule } from './users/users.module';
 import { WishlistModule } from './wishlist/wishlist.module';
-
 import { AnnouncementModule } from './announcement/announcement.module';
+import { PaymentModule } from './payment/payment.module';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
@@ -33,6 +34,11 @@ import { AnnouncementModule } from './announcement/announcement.module';
         AWS_REGION: Joi.string().required(),
         AWS_ACCESS_KEY_ID: Joi.string().required(),
         AWS_SECRET_ACCESS_KEY: Joi.string().required(),
+        MERCHANT_ID: Joi.string().required(),
+        SIMPAISA_SECURITY_KEY: Joi.string().required(),
+        SIMPAISA_BASE_URL: Joi.string().required(),
+        SIMPAISA_REDIRECT_URL: Joi.string().required(),
+        VENDOR_PAYOUT_COMMISSION: Joi.number().required(),
       }),
     }),
     DbModule,
@@ -56,6 +62,8 @@ import { AnnouncementModule } from './announcement/announcement.module';
     UsersModule,
     WishlistModule,
     AnnouncementModule,
+    PaymentModule,
+    HttpModule,
   ],
   controllers: [AppController],
   providers: [AppService],

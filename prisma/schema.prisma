@@ -44,6 +44,7 @@ model Vendor {
   files               File[]
   acceptedTerms       Boolean          @default(false)
   isProducerOfTheWeek Boolean          @default(false)
+  payouts          VendorPayout[]
 }
 
 enum DeliveryHandling {
@@ -162,10 +163,21 @@ model Order {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
   orderProducts   OrderProduct[]
+  paymentOrderId  String?        @unique // Add for Simpaisa tracking
+  paymentStatus   PaymentStatus? // Add for payment status
+  commissionRate  Float?         @default(0.1) // Add for commission (10% default)
+  vendorPayouts   VendorPayout[] // Add relation to payouts
 }
 
 enum PaymentMethod {
   COD
+  ONLINE
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
 }
 
 enum DeliveryMethod {
@@ -233,4 +245,22 @@ enum Priority {
   HIGH
   MEDIUM
   LOW
+}
+
+model VendorPayout {
+  id        Int          @id @default(autoincrement())
+  orderId   Int
+  order     Order        @relation(fields: [orderId], references: [id])
+  vendorId  Int
+  vendor    Vendor       @relation(fields: [vendorId], references: [id])
+  amount    Float
+  status    PayoutStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+enum PayoutStatus {
+  PENDING
+  PAID
+  FAILED
 }
