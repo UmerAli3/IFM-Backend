@@ -18,6 +18,7 @@ import { WishlistModule } from './wishlist/wishlist.module';
 import { AnnouncementModule } from './announcement/announcement.module';
 import { PaymentModule } from './payment/payment.module';
 import { HttpModule } from '@nestjs/axios';
+import { CommunicationModule } from './communication/communication.module';
 
 @Module({
   imports: [
@@ -39,6 +40,11 @@ import { HttpModule } from '@nestjs/axios';
         SIMPAISA_BASE_URL: Joi.string().required(),
         SIMPAISA_REDIRECT_URL: Joi.string().required(),
         VENDOR_PAYOUT_COMMISSION: Joi.number().required(),
+        SMTP_HOST: Joi.string().required(),
+        SMTP_PORT: Joi.string().required(),
+        SMTP_USER: Joi.string().required(),
+        SMTP_PASS: Joi.string().required(),
+        SMTP_SECURE: Joi.string().required(),
       }),
     }),
     DbModule,
@@ -53,6 +59,7 @@ import { HttpModule } from '@nestjs/axios';
       rootPath: join(__dirname, '..', '..', 'uploads'),
       serveRoot: '/uploads',
     }),
+    CommunicationModule,
     SuperAdminModule,
     VendorsModule,
     AuthModule,

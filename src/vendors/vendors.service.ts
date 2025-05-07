@@ -9,6 +9,7 @@ import { DbService } from '../db/db.service';
 import * as bcrypt from 'bcrypt';
 import { Prisma, Status } from '@prisma/client';
 import { FilesService } from '../files/files.service';
+import { EmailService } from '../communication/email.service';
 
 @Injectable()
 export class VendorsService {
@@ -41,6 +42,7 @@ export class VendorsService {
   constructor(
     private dbService: DbService,
     private filesService: FilesService,
+    private emailService: EmailService,
   ) {}
 
   async create({ password, ...createVendorDto }: CreateVendorDto) {
@@ -53,6 +55,10 @@ export class VendorsService {
         },
         select: this._vendorSelectQuery,
       });
+      // Send onboarding email (fire and forget or await it)
+      this.emailService
+        .sendOnboardingEmail(vendor.email, vendor.name)
+        .catch((err) => console.error('Onboarding email failed', err));
       return vendor;
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
