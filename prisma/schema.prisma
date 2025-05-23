@@ -44,7 +44,7 @@ model Vendor {
   files               File[]
   acceptedTerms       Boolean          @default(false)
   isProducerOfTheWeek Boolean          @default(false)
-  payouts          VendorPayout[]
+  payouts             VendorPayout[]
 }
 
 enum DeliveryHandling {
@@ -163,7 +163,7 @@ model Order {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
   orderProducts   OrderProduct[]
-  paymentOrderId  String?        @unique // Add for Simpaisa tracking
+  paymentOrderId  String? // Add for Simpaisa tracking
   paymentStatus   PaymentStatus? // Add for payment status
   commissionRate  Float?         @default(0.1) // Add for commission (10% default)
   vendorPayouts   VendorPayout[] // Add relation to payouts
